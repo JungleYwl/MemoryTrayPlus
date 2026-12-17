@@ -63,7 +63,7 @@ partial class MemoryTray {
                 return leisure.Contains(Name)?1:browsers.Contains(Name)?2:0;
             }
         }
-        public override string ToString(){return Name+(Checked?" 已勾选":"")+(Online?(Plan.Background?" 结束后台":" 请求关闭"):" 未运行");}
+        public override string ToString(){return Name+(Checked?L(" 已勾选"):"")+(Online?(Plan.Background?L(" 结束后台"):L(" 请求关闭")):L(" 未运行"));}
     }
     static bool IsCleanable(TaskPlan plan){
         return plan!=null&&plan.Error==null&&plan.Targets.Count>0&&

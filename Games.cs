@@ -15,14 +15,16 @@ partial class MemoryTray {
         public Game(string id,string title,string category,int size,string aliases,params string[] names){
             Id=id;Title=title;Category=category;Aliases=aliases;Processes=names;InitialGiB=size;
         }
+        public string DisplayTitle{get{return L(Title);}}
+        public string DisplayCategory{get{return L(Category);}}
         public bool Matches(string query){
             string key=SearchKey(query);
-            return key.Length==0||SearchKey(Title+" "+Id+" "+Aliases+" "+Category).Contains(key);
+            return key.Length==0||SearchKey(Title+" "+Id+" "+Aliases+" "+Category+" "+Translate(Title)+" "+Translate(Category)).Contains(key);
         }
         static string SearchKey(string text){
             return Regex.Replace(text.ToLowerInvariant(),@"[\s:：_·\-]+","");
         }
-        public override string ToString(){return Title;}
+        public override string ToString(){return DisplayTitle;}
     }
     static readonly Game[] games={
         new Game("delta","三角洲行动","射击",8,"三角洲 Delta Force DF SJZ","DeltaForceClient-Win64-Shipping","DeltaForceClient","DeltaForce-Win64-Shipping","DeltaForce"),

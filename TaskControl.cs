@@ -85,12 +85,12 @@ partial class MemoryTray {
         public string FileName {get{return Targets[0].Path;}}
     }
 
-    const string changedTask="进程已退出或发生变化，请重新选择。";
-    const string protectedTask="仅可关闭当前账户的普通应用。系统和受保护进程请在任务管理器中查看。";
-    const string busyTask="应用正在等待操作，请先处理它的对话框。";
+    static string changedTask {get{return L("进程已退出或发生变化，请重新选择。");}}
+    static string protectedTask {get{return L("仅可关闭当前账户的普通应用。系统和受保护进程请在任务管理器中查看。");}}
+    static string busyTask {get{return L("应用正在等待操作，请先处理它的对话框。");}}
     static string DeniedTask {
-        get{return !administrator&&HasAdminTokenAvailable()?"权限不足，可点右上角「以管理员运行」后重试。":
-                "Windows 拒绝了操作，请在任务管理器中查看。";}
+        get{return !administrator&&HasAdminTokenAvailable()?L("权限不足，可点右上角「以管理员运行」后重试。"):
+                L("Windows 拒绝了操作，请在任务管理器中查看。");}
     }
     static bool SameUser(SafeProcessHandle handle){
         SafeAccessTokenHandle token;
@@ -113,7 +113,7 @@ partial class MemoryTray {
         try{
             using(var self=Process.GetCurrentProcess())
             using(var proc=Process.GetProcessById(id)){
-                if(id==self.Id)return "请从托盘菜单选择「退出」来关闭 MemoryTray。";
+                if(id==self.Id)return L("请从托盘菜单选择「退出」来关闭 MemoryTray。");
                 if(proc.SessionId!=self.SessionId)return protectedTask;
                 bool critical;uint protection;
                 if(!IsProcessCritical(handle,out critical)||critical||
@@ -152,7 +152,7 @@ partial class MemoryTray {
                 plan.Error=InspectTask(app,id,handle,out item);
             if(plan.Error!=null)return plan;
             if(plan.Targets.Count!=0&&!String.Equals(plan.FileName,item.Path,StringComparison.OrdinalIgnoreCase)){
-                plan.Error="同名进程来自不同文件，请在任务管理器中按 PID 分别处理。";
+                plan.Error=L("同名进程来自不同文件，请在任务管理器中按 PID 分别处理。");
                 return plan;
             }
             plan.Targets.Add(item);
@@ -188,25 +188,29 @@ partial class MemoryTray {
             }
         }
         if(sent==0)return problem??changedTask;
-        string result=plan.Background?"已请求结束 "+sent+" 个后台进程。":"已请求关闭 "+sent+" 个窗口，请留意保存提示。";
-        return problem==null?result:"已发送 "+sent+" 个请求，其余未处理。"+problem;
+        string result=plan.Background?L("已请求结束 ")+sent+L(" 个后台进程。"):L("已请求关闭 ")+sent+L(" 个窗口，请留意保存提示。");
+        return problem==null?result:L("已发送 ")+sent+L(" 个请求，其余未处理。")+problem;
     }
 
     static string CompactFileName(string path){
         if(path.Length<=45)return path;
         return Path.GetPathRoot(path)+"…\\"+Path.GetFileName(path);
     }
+    static string ForceWarning(int count){
+        return English?"Force quit "+CountLabel(count,"","task")+". Unsaved work may be lost.":
+            "将强制结束 "+count+" 个后台进程，未保存的数据可能丢失。";
+    }
     async Task<bool> ConfirmTasks(Form owner,TaskPlan plan){
         bool force=plan.Background;
         int count=plan.Targets.Count;
-        string title=force?"结束后台任务？":"关闭应用？";
-        string note=force?"将直接结束 "+count+" 个后台进程，未保存的数据可能丢失。":
-                           "将请求应用正常关闭。请先保存工作，留意应用的保存提示。";
+        string title=force?L("结束后台任务？"):L("关闭应用？");
+        string note=force?ForceWarning(count):
+                           L("将请求应用正常关闭。请先保存工作，留意应用的保存提示。");
         using(var dialog=Sheet(title,note,458,234)){
             dialog.StartPosition=FormStartPosition.CenterParent;
             string ids=String.Join(", ",plan.Targets.Select(t=>t.Id));
-            string action=force?"强制结束":"请求关闭";
-            var back=ActionButton(dialog,"取消",226,178,90,()=>dialog.Close());
+            string action=force?L("强制结束"):L("请求关闭");
+            var back=ActionButton(dialog,L("取消"),226,178,90,()=>dialog.Close());
             var confirm=ActionButton(dialog,action,326,178,110,()=>{dialog.DialogResult=DialogResult.Yes;dialog.Close();});
             confirm.ForeColor=force?danger:accent;
             dialog.CancelButton=back;
@@ -217,7 +221,7 @@ partial class MemoryTray {
                 Box(g,raised,22,87,414,73,11);
                 AppIcon(g,plan.App,36,108,30);
                 T(g,plan.App.name,79,109,229,15,fg,true);
-                T(g,count+(force?" 个后台进程":" 个主窗口"),308,109,113,12,force?danger:sub,true,1);
+                T(g,CountLabel(count,force?" 个后台进程":" 个主窗口",force?"task":"window"),308,109,113,12,force?danger:sub,true,1);
                 T(g,CompactFileName(plan.FileName),79,135,341,12,sub);
                 T(g,"PID  "+ids,24,196,192,12,sub,false,0,true);
             };

@@ -127,7 +127,7 @@ partial class MemoryTray {
         menu.Items.Insert(1,dockSwitch);
         menu.Opening+=(s,e)=>{
             dockSwitch.Checked=Docked;
-            dockSwitch.Text=Docked?"在任务栏显示  ·  "+(hidden?"仅托盘":dockStatus):"在任务栏显示";
+            dockSwitch.Text=Docked?L("在任务栏显示  ·  ")+(hidden?L("仅托盘"):L(dockStatus)):L("在任务栏显示");
         };
     }
     void PrepareDock(){
@@ -213,11 +213,11 @@ partial class MemoryTray {
         int pct=valid?(int)Percent(current):-1;
         var hue=lowMemory||pagePressure?danger:MeterColor(pct);
         var app=FocusGroup();
-        string name=app==null?(IsPinned?"未运行":"—"):TitleOf(app);
+        string name=app==null?(IsPinned?L("未运行"):"—"):TitleOf(app);
         string size=app==null?"":ShortSize(app.bytes);
         string tag=FocusTag(app);
         double phase=rotation.Active?rotation.Value:1;
-        if(phase<.5){name=Redact?"应用":priorName;size=priorSize;tag=priorBadge;}
+        if(phase<.5){name=Redact?L("应用"):priorName;size=priorSize;tag=priorBadge;}
         int alpha=phase<1?60+(int)(195*Math.Abs(phase*2-1)):255;
         var tint=Color.FromArgb(alpha,fg);
         var muted=Color.FromArgb(alpha,sub);
@@ -253,7 +253,7 @@ partial class MemoryTray {
                 T(g,name,2,tagged?71:60,w-4,10.8f,tint,true,2);
                 T(g,size,1,tagged?86:81,w-2,10.3f,muted,true,2,true);
                 if(heat.Source!=null){
-                    string deg=(heat.Source.Label=="硬盘"?"盘 ":heat.Source.Label=="GPU"?"GPU ":heat.Source.Label=="系统热区"?"热区 ":"CPU ")+heat.Source.Value.ToString("0")+"°";
+                    string deg=(heat.Source.Label=="硬盘"?L("盘 "):heat.Source.Label=="GPU"?"GPU ":heat.Source.Label=="系统热区"?L("热区 "):"CPU ")+heat.Source.Value.ToString("0")+"°";
                     T(g,deg,1,101,w-2,10.5f,heat.Delta>0?amber:sub,true,2,true);
                 }
             }else{

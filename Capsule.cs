@@ -21,7 +21,7 @@ partial class MemoryTray {
     readonly Timer rotate=new Timer();
     string held="", priorName="", priorSize="", priorBadge="";
     bool IsPinned {get{return !String.IsNullOrEmpty(opt.固定应用);}}
-    string TitleOf(Group app){return Redact?"应用":app.name;}
+    string TitleOf(Group app){return Redact?L("应用"):app.name;}
     string FocusName(){
         if(previewApp!=null&&ranks.Any(a=>a.name==previewApp))return previewApp;
         if(IsPinned)return opt.固定应用;
@@ -35,12 +35,12 @@ partial class MemoryTray {
     }
     string FocusTag(Group item){
         if(IsPinned)return "";
-        if(opt.暂停)return "暂停";
+        if(opt.暂停)return L("暂停");
         return item==null?"—":"#"+(ranks.IndexOf(item)+1);
     }
     string FocusText(){
         var app=FocusGroup();
-        if(app==null)return IsPinned?"应用未运行":"正在采样";
+        if(app==null)return IsPinned?L("应用未运行"):L("正在采样");
         string tag=FocusTag(app);
         return (tag.Length==0?"":tag+" ")+TitleOf(app)+" "+MB(app.bytes);
     }
@@ -86,7 +86,7 @@ partial class MemoryTray {
         SetTip();
     }
     void SetTip(){
-        string msg="内存 "+P(valid?Percent(current):-1)+"   CPU "+P(cpu)+"\n"+CurrentHeat().Summary+"\n"+FocusText();
+        string msg=L("内存 ")+P(valid?Percent(current):-1)+"   CPU "+P(cpu)+"\n"+CurrentHeat().Summary+"\n"+FocusText();
         msg=msg.Substring(0,Math.Min(62,msg.Length));
         if(tray.Text!=msg)tray.Text=msg;
     }
@@ -133,18 +133,18 @@ partial class MemoryTray {
         }
         changes=now.OrderByDescending(g=>g.Delta).ToList();
     }
-    string SpanText(){return trendSpan<60?((int)trendSpan)+" 秒":Math.Min(10,(int)(trendSpan/60))+" 分钟";}
+    string SpanText(){return trendSpan<60?((int)trendSpan)+L(" 秒"):Math.Min(10,(int)(trendSpan/60))+L(" 分钟");}
     string GrowthHint(){
-        if(changes.Count==0)return "正在建立应用占用基线";
+        if(changes.Count==0)return L("正在建立应用占用基线");
         var up=changes.FirstOrDefault(g=>g.Delta>=1048576);
-        if(up==null)return "近 "+SpanText()+" 没有明显增长";
-        return "近 "+SpanText()+"   "+TitleOf(up.App)+"   "+Diff(up.Delta);
+        if(up==null)return L("近 ")+SpanText()+L(" 没有明显增长");
+        return L("近 ")+SpanText()+"   "+TitleOf(up.App)+"   "+Diff(up.Delta);
     }
     string Pressure(){
-        if(!valid)return "暂无数据";
-        if(lowMemory)return "可用内存紧张";
-        if(pagePressure)return "换页频繁";
-        return Percent(current)>=opt.内存百分比?"占用偏高":"内存平稳";
+        if(!valid)return L("暂无数据");
+        if(lowMemory)return L("可用内存紧张");
+        if(pagePressure)return L("换页频繁");
+        return Percent(current)>=opt.内存百分比?L("占用偏高"):L("内存平稳");
     }
     bool Urgent {get{return lowMemory||pagePressure||valid&&Percent(current)>=opt.内存百分比||cpu>=opt.CPU百分比||hw.busy>=95;}}
     int Cadence(){
@@ -272,12 +272,12 @@ partial class MemoryTray {
         Feedback(g,panelTouch[5],3,3,60,24,12);
         Feedback(g,panelTouch[3],67,3,W-70,24,12);
         Group app=FocusGroup();
-        string who=app==null?(IsPinned?"未运行":"读取中"):TitleOf(app);
+        string who=app==null?(IsPinned?L("未运行"):L("读取中")):TitleOf(app);
         string amount=app==null?"":ShortSize(app.bytes);
         string badge=FocusTag(app);
         double phase=rotation.Active?rotation.Value:1;
         if(phase<.5){who=priorName;amount=priorSize;badge=priorBadge;}
-        if(Redact)who="应用";
+        if(Redact)who=L("应用");
         int alpha=phase<1?60+(int)(195*Math.Abs(phase*2-1)):255;
         if(badge.Length>0)T(g,badge,68,15,23,badge.Length>2?9:10.7f,Color.FromArgb(alpha,accent),true,2);
         int nameX=badge.Length==0?73:93;
@@ -335,34 +335,34 @@ partial class MemoryTray {
         // Show changes on demand, without resizing the popup or shifting the rows.
         if(!Redact&&growthPreview&&flyTouch.Hot==4){
             bool ready=valid&&freeTrend.Count>1&&freeTrend.Last().Item1-freeTrend.Peek().Item1>=60;
-            CardText(g,"近 1 分钟内存变化",15,20,151,12.5f,fg,true);
-            CardText(g,ready?Diff(systemShift):"采样中",168,20,103,14,ready?fg:sub,true,1,ready);
+            CardText(g,L("近 1 分钟内存变化"),15,20,151,12.5f,fg,true);
+            CardText(g,ready?Diff(systemShift):L("采样中"),168,20,103,14,ready?fg:sub,true,1,ready);
             var up=changes.FirstOrDefault(r=>r.Delta>=1048576);
             if(up==null){
-                CardText(g,changes.Count==0?"正在采样":"近 "+SpanText()+" 无明显增长",15,41,256,11.5f,sub);
+                CardText(g,changes.Count==0?L("正在采样"):L("近 ")+SpanText()+L(" 无明显增长"),15,41,256,11.5f,sub);
             }else{
-                CardText(g,SpanText()+" 增长最多",15,41,91,11.2f,sub);
+                CardText(g,SpanText()+L(" 增长最多"),15,41,91,11.2f,sub);
                 CardText(g,TitleOf(up.App),107,41,99,11.5f,fg,true,1);
                 CardText(g,Diff(up.Delta),209,41,62,11.5f,sub,true,1,true);
             }
             return;
         }
         Color status=!valid?sub:lowMemory||pagePressure?danger:Percent(current)>=opt.内存百分比?amber:accent;
-        string label=!valid?"暂无数据":lowMemory?"内存紧张":pagePressure?"换页频繁":Percent(current)>=opt.内存百分比?"占用偏高":"平稳";
-        CardText(g,"可用内存",15,20,55,12.2f,sub);
+        string label=!valid?L("暂无数据"):lowMemory?L("内存紧张"):pagePressure?L("换页频繁"):Percent(current)>=opt.内存百分比?L("占用偏高"):L("平稳");
+        CardText(g,L("可用内存"),15,20,55,12.2f,sub);
         CardText(g,valid?Size(current.available):"—",72,20,107,17.8f,fg,true,0,true);
         CardText(g,label,185,20,86,11.5f,status,true,1);
-        Box(g,status,259-label.Length*11.5f,17,6,6,3);
+        Box(g,status,259-label.Length*(English?6f:11.5f),17,6,6,3);
         var t=CurrentHeat();
         CardText(g,"CPU  "+P(cpu),15,41,77,11.5f,sub,true,0,true);
         if(t.Source==null){
-            CardText(g,"暂无温度读数",96,41,175,11.4f,sub,false,1);
+            CardText(g,L("暂无温度读数"),96,41,175,11.4f,sub,false,1);
             return;
         }
-        string sensor=t.Source.Label=="CPU 核心峰值"?"CPU 核心":t.Source.Label;
+        string sensor=t.Source.Label=="CPU 核心峰值"?L("CPU 核心"):L(t.Source.Label);
         string temp=sensor+" "+t.Source.Degrees;
-        string delta=!t.Delta.HasValue?"":t.Delta==0?"持平":t.Delta.Value.ToString("+0.#;-0.#")+"°C";
-        string trend=delta==""?"":"    近 1 分钟 "+delta;
+        string delta=!t.Delta.HasValue?"":t.Delta==0?L("持平"):t.Delta.Value.ToString("+0.#;-0.#")+"°C";
+        string trend=delta==""?"":L("    近 1 分钟 ")+delta;
         CardText(g,temp+trend,77,41,194,11.4f,sub,false,1);
     }
     void FlyActionIcon(Graphics g,int i,float x,float y,Color ink){
@@ -402,30 +402,30 @@ partial class MemoryTray {
             Feedback(g,flyTouch[j],8,y-14,flyW-16,28,7);
             if(!Redact)AppIcon(g,a,15,y-9,18);
             int left=Redact?15:41;
-            CardText(g,Redact?"应用 "+(j+1):a.name,left,y,143-left,12.5f,fg,true);
+            CardText(g,Redact?L("应用 ")+(j+1):a.name,left,y,143-left,12.5f,fg,true);
             CardText(g,MB(a.bytes),144,y,75,12.2f,fg,true,1,true);
             CardText(g,RamShare(a.bytes,valid?current.total:0),223,y,48,11.9f,sub,false,1,true);
         }
-        if(ranks.Count==0)CardText(g,"正在读取应用占用…",15,105,256,12,sub,false,2);
+        if(ranks.Count==0)CardText(g,L("正在读取应用占用…"),15,105,256,12,sub,false,2);
         Line(g,border,15,155,flyW-15,155,.8f);
-        string pause=IsPinned?"解除固定":opt.暂停?"继续轮播":"暂停轮播";
+        string pause=IsPinned?L("解除固定"):opt.暂停?L("继续轮播"):L("暂停轮播");
         for(int i=0;i<(Redact?1:3);i++){
             int x=5+i*actionW,w=Redact?flyW-10:actionW;
             int center=x+w/2;
             Color ink=Mix(sub,accent,Math.Min(1,flyTouch[i+3]*2.4f));
             Feedback(g,flyTouch[i+3],x+2,footerTop+2,w-4,30,7);
             FlyActionIcon(g,i,center-25,174,ink);
-            CardText(g,i==0?pause:i==1?"增长排行":"全部进程",center-16,174,50,11.6f,ink,true,2);
+            CardText(g,i==0?pause:i==1?L("增长排行"):L("全部进程"),center-16,174,50,11.6f,ink,true,2);
         }
     }
     async Task OpenRises(){
         if(Redact||!BeginPage("growth"))return;
-        using(var f=Sheet("内存变化","同名进程合并，按内存增量排序。对比区间最长 10 分钟。",484,464)){
+        using(var f=Sheet(L("内存变化"),L("同名进程合并，按内存增量排序。对比区间最长 10 分钟。"),484,464)){
             var rows=Rows(f,122,440,320,40);
             f.Paint+=(s,e)=>{
-                T(e.Graphics,trendSpan<10?"正在采样":"近 "+SpanText(),35,100,155,12,accent,true);
-                T(e.Graphics,"当前占用",215,100,98,12,sub,false,1);
-                T(e.Graphics,"增量",330,100,89,12,sub,false,1);
+                T(e.Graphics,trendSpan<10?L("正在采样"):L("近 ")+SpanText(),35,100,155,12,accent,true);
+                T(e.Graphics,L("当前占用"),215,100,98,12,sub,false,1);
+                T(e.Graphics,L("增量"),330,100,89,12,sub,false,1);
                 DrawMark(e.Graphics,Mark.Down,422,93,14,sub);
                 Line(e.Graphics,border,24,119,460,119,.8f);
             };
@@ -433,7 +433,7 @@ partial class MemoryTray {
                 if(e.Index<0||e.Index>=rows.Items.Count)return;
                 var g=e.Graphics;var state=g.Save();g.TranslateTransform(0,e.Bounds.Y);Prepare(g,scale);
                 var item=rows.Items[e.Index] as Rise;
-                if(item==null)T(g,"采样满 10 秒后显示可对比的应用",17,20,390,13,sub);
+                if(item==null)T(g,L("采样满 10 秒后显示可对比的应用"),17,20,390,13,sub);
                 else{
                     AppIcon(g,item.App,13,10,20);
                     T(g,item.App.name,41,20,159,13,fg,true,0,true);
@@ -481,12 +481,12 @@ partial class MemoryTray {
         growthItem.Click+=async (s,e)=>await OpenRises();menu.Items.Add(growthItem);
         menu.Opening+=(s,e)=>{
             CloseFly();
-            pause.Text=opt.暂停?"继续轮播":"暂停轮播";pause.Enabled=!IsPinned;
-            pin.Text=IsPinned?"解除固定":"固定当前应用";pin.Enabled=IsPinned||FocusGroup()!=null;
+            pause.Text=opt.暂停?L("继续轮播"):L("暂停轮播");pause.Enabled=!IsPinned;
+            pin.Text=IsPinned?L("解除固定"):L("固定当前应用");pin.Enabled=IsPinned||FocusGroup()!=null;
             hoverItem.Checked=opt.悬停展开;dodge.Checked=opt.自动避让;alert.Checked=opt.异常展开;
             privacy.Checked=Redact;system.Checked=opt.跟随系统;
             foreach(ToolStripItem item in menu.Items)
-                if(item.Text=="内存排行"||item.Text=="历史记录与异常"||item==growthItem)item.Enabled=!Redact;
+                if(item.Text==L("内存排行")||item.Text==L("历史记录与异常")||item==growthItem)item.Enabled=!Redact;
         };
         menu.Closed+=(s,e)=>{idleUntil=Now+.55;Freeze(false);};
     }
@@ -503,7 +503,7 @@ partial class MemoryTray {
             previewApp=null;RestartRotation();Redraw();
         };
         fly.FormBorderStyle=FormBorderStyle.None;fly.ShowInTaskbar=false;
-        fly.StartPosition=FormStartPosition.Manual;fly.Text="内存概览";
+        fly.StartPosition=FormStartPosition.Manual;fly.Text=L("内存概览");
         fly.Paint+=(s,e)=>RenderFly(e.Graphics);
         fly.MouseEnter+=(s,e)=>{if(!dismissed&&fly.Visible&&previewFade.Goal==0)previewFade.To(1,90);};
         fly.MouseMove+=(s,e)=>FlyHover(FlyHit(e.Location));
@@ -548,7 +548,7 @@ partial class MemoryTray {
     }
     void ReportAlert(string key,string msg){
         if(test||!opt.弹出提醒||Full())return;
-        if(Redact)msg="资源占用异常";
+        if(Redact)msg=L("资源占用异常");
         if(opt.异常展开&&InPill&&panel.Visible&&!folded&&!opt.鼠标穿透&&!dodging&&(key=="ram"||key=="pressure")){
             ShowFly();if(fly.Visible){alertStart=Now;return;}
         }

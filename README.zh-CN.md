@@ -2,9 +2,9 @@
 
 在 Windows 桌面或任务栏查看内存占用。默认的胶囊悬浮窗每 3 秒轮播占用最高的三个应用，鼠标停留即可查看各自占用的内存和百分比。
 
-[English](README.md) · [版本说明及 SHA-256](https://github.com/JungleYwl/MemoryTrayPlus/releases/tag/v1.0.0) · [讨论区](https://github.com/JungleYwl/MemoryTrayPlus/discussions)
+[English](README.md) · [版本说明及 SHA-256](https://github.com/JungleYwl/MemoryTrayPlus/releases/tag/v1.1.0) · [讨论区](https://github.com/JungleYwl/MemoryTrayPlus/discussions)
 
-**[下载 Windows 免安装版 v1.0.0](https://github.com/JungleYwl/MemoryTrayPlus/releases/download/v1.0.0/MemoryTrayPlus.exe)**，保存到常用文件夹后双击运行。程序使用简体中文界面，当前版本未进行代码签名。可先核对发布页的 SHA-256 校验值。
+**[下载 Windows 免安装版 v1.1.0](https://github.com/JungleYwl/MemoryTrayPlus/releases/download/v1.1.0/MemoryTrayPlus.exe)**，保存到常用文件夹后双击运行。中文系统默认显示简体中文，其他系统默认显示英文。右键悬浮窗或托盘图标，选择 **Language / 语言** 即可切换并保存。升级时请从托盘退出旧版，再替换原位置的 EXE。当前版本未进行代码签名，Windows 可能提示安全警告。详见[签名流程](docs/signing.md)。可先核对发布页的 SHA-256 校验值。
 
 <p align="center"><img src="docs/overview.gif" width="436" alt="前三名轮播和增长预览，使用示例数据"></p>
 

@@ -10,9 +10,9 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("MemoryTray Plus")]
 [assembly: AssemblyProduct("MemoryTray Plus")]
 [assembly: AssemblyDescription("Windows desktop and taskbar memory monitor")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
-[assembly: AssemblyInformationalVersion("1.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyInformationalVersion("1.1.0")]
 
 partial class MemoryTray {
     static bool administrator;
@@ -37,7 +37,7 @@ partial class MemoryTray {
             }))return p!=null;
         }catch(Win32Exception e){
             if(e.NativeErrorCode!=1223)
-                MessageBox.Show(owner,"无法以管理员身份启动。监控将继续运行。\n"+e.Message,"MemoryTray Plus",MessageBoxButtons.OK,MessageBoxIcon.Information);
+                MessageBox.Show(owner,L("无法以管理员身份启动。监控将继续运行。\n")+e.Message,"MemoryTray Plus",MessageBoxButtons.OK,MessageBoxIcon.Information);
             return false;
         }
     }
@@ -65,8 +65,16 @@ partial class MemoryTray {
             try{
                 if(test){System.IO.File.WriteAllText(report,"");CheckHeat();}
                 EnableDpi();Application.EnableVisualStyles();
-                if(!test&&!administrator&&HasAdminTokenAvailable()&&AskAdministrator(null))return;
-                Application.Run(new MemoryTray());
+                Options settings=null;
+                if(!test){
+                    try{
+                        var reader=new System.Web.Script.Serialization.JavaScriptSerializer();
+                        settings=reader.Deserialize<Options>(System.IO.File.ReadAllText(config));
+                    }catch(Exception){ /* Missing or invalid settings use defaults. */ }
+                    English=UseEnglish(settings==null?null:settings.Language,System.Globalization.CultureInfo.CurrentUICulture);
+                    if(!administrator&&HasAdminTokenAvailable()&&AskAdministrator(null))return;
+                }
+                Application.Run(new MemoryTray(settings));
             }finally{guard.ReleaseMutex();}
         }
     }

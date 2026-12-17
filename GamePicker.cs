@@ -5,7 +5,7 @@ using System.Windows.Forms;
 using System.Linq;
 
 partial class MemoryTray {
-    string GameButtonText(){return (library.Auto?"自动  ·  ":"")+selectedGame.Title;}
+    string GameButtonText(){return (library.Auto?L("自动  ·  "):"")+selectedGame.DisplayTitle;}
     sealed class GameSearch:TextBox {
         public Color HintColor;
         protected override void WndProc(ref Message m){
@@ -14,7 +14,7 @@ partial class MemoryTray {
             bool paint=m.Msg==0x000f,print=m.Msg==0x0318||m.Msg==0x0317;
             if((!paint&&!print)||!IsHandleCreated||TextLength!=0||print&&m.WParam==IntPtr.Zero)return;
             using(var g=paint?CreateGraphics():Graphics.FromHdc(m.WParam)){
-                TextRenderer.DrawText(g,"搜索游戏或缩写，如 CS2、LOL",Font,new Rectangle(3,0,Width-3,Height),HintColor,
+                TextRenderer.DrawText(g,L("搜索游戏或缩写，如 CS2、LOL"),Font,new Rectangle(3,0,Width-3,Height),HintColor,
                     TextFormatFlags.SingleLine|TextFormatFlags.NoPadding|TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis);
             }
         }
@@ -22,20 +22,20 @@ partial class MemoryTray {
     async Task PickGame(Form owner,Action<Game> choose){
         Game picked=null;
         bool confirmed=false;
-        using(var f=Sheet("选择游戏","每款游戏单独保存清理清单和最近三次内存峰值。",438,504)){
+        using(var f=Sheet(L("选择游戏"),L("每款游戏单独保存清理清单和最近三次内存峰值。"),438,504)){
             f.StartPosition=FormStartPosition.CenterParent;
             var search=new GameSearch{HintColor=sub,BorderStyle=BorderStyle.None,BackColor=raised,ForeColor=fg,
-                Font=Face(U(14)),AccessibleName="搜索游戏名称或缩写",MaxLength=48};
+                Font=Face(U(14)),AccessibleName=L("搜索游戏名称或缩写"),MaxLength=48};
             Position(f,search,57,97,300,24);
-            var clear=QuietButton(f,"清空",361,88,55,()=>{search.Clear();search.Focus();});
+            var clear=QuietButton(f,L("清空"),361,88,55,()=>{search.Clear();search.Focus();});
             clear.ForeColor=sub;
             var rows=Rows(f,181,394,252,42);
-            rows.AccessibleName="游戏列表，按回车选择";
+            rows.AccessibleName=L("游戏列表，按回车选择");
             var detected=RunningGame();
-            var auto=ActionButton(f,"自动识别",22,135,108,()=>{confirmed=true;f.Close();});
+            var auto=ActionButton(f,L("自动识别"),22,135,108,()=>{confirmed=true;f.Close();});
             auto.ForeColor=library.Auto?accent:fg;
-            string autoLabel=detected==null?"未检测到游戏，沿用上次选择":"检测到 "+detected.Title;
-            var apply=ActionButton(f,"选用游戏",306,450,110,()=>{},true);
+            string autoLabel=detected==null?L("未检测到游戏，沿用上次选择"):L("检测到 ")+detected.DisplayTitle;
+            var apply=ActionButton(f,L("选用游戏"),306,450,110,()=>{},true);
             Action select=()=>{
                 var game=rows.SelectedItem as Game;
                 if(game==null)return;
@@ -48,7 +48,7 @@ partial class MemoryTray {
                     .ThenByDescending(g=>g==selectedGame).ToArray();
                 rows.BeginUpdate();rows.Items.Clear();rows.Items.AddRange(matches);
                 if(matches.Length>0)rows.SelectedIndex=0;
-                else rows.Items.Add("没有匹配的游戏，试试中文名或英文缩写");
+                else rows.Items.Add(L("没有匹配的游戏，试试中文名或英文缩写"));
                 rows.EndUpdate();
                 apply.Enabled=matches.Length>0;
                 apply.BackColor=apply.Enabled?accent:raised;
@@ -71,7 +71,7 @@ partial class MemoryTray {
                 using(var pen=new Pen(sub,1.5f))g.DrawEllipse(pen,35,99,11,11);
                 Line(g,sub,44.5f,108.5f,49,113,1.5f);
                 T(g,autoLabel,141,153,274,12,sub,false,1);
-                T(g,"当前  "+selectedGame.Title,24,468,267,13,sub);
+                T(g,L("当前  ")+selectedGame.DisplayTitle,24,468,267,13,sub);
             };
             rows.DrawItem+=(s,e)=>{
                 if(e.Index<0||e.Index>=rows.Items.Count)return;
@@ -81,9 +81,9 @@ partial class MemoryTray {
                 if(game==null)T(g,rows.Items[e.Index].ToString(),14,21,357,13,sub);
                 else{
                     var live=sessions[game.Id].Bytes;
-                    T(g,game.Title,15,21,180,13.5f,on?accent:fg,on);
-                    T(g,game.Category,198,21,66,12,sub);
-                    string label=live>0?MB(live):game==selectedGame?"当前":game.Id.ToUpperInvariant();
+                    T(g,game.DisplayTitle,15,21,180,13.5f,on?accent:fg,on);
+                    T(g,game.DisplayCategory,198,21,66,12,sub);
+                    string label=live>0?MB(live):game==selectedGame?L("当前"):game.Id.ToUpperInvariant();
                     T(g,label,262,21,98,12,live>0||game==selectedGame?accent:sub,false,1);
                 }
                 g.Restore(st);

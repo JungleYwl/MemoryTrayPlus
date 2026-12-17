@@ -10,6 +10,10 @@ obj/
 *.pdb
 *.tmp
 *.log
+*.pfx
+*.p12
+*.key
+*.pem
 
 # Local settings, history and generated previews
 .env

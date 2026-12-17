@@ -27,7 +27,7 @@ partial class MemoryTray : ApplicationContext {
         Info data=new Info();
         data.length=(uint)Marshal.SizeOf(typeof(Info));
         if(!GlobalMemoryStatusEx(ref data) || data.total==0 || data.available>data.total)
-            throw new InvalidOperationException("暂时无法读取内存");
+            throw new InvalidOperationException(L("暂时无法读取内存"));
         return data;
     }
     static double Percent(Info data){return 100.0*(data.total-data.available)/data.total;}
@@ -80,6 +80,7 @@ partial class MemoryTray : ApplicationContext {
     public enum View {极简,日常,详细,迷你,胶囊}
     public enum Corner {自由放置,左上角,右上角,左下角,右下角}
     public class Options{
+        public string Language{get;set;}
         public View 模式{get;set;}
         public MotionChoice 交互动效{get;set;}
         public Corner 常驻位置{get;set;}
@@ -117,7 +118,7 @@ partial class MemoryTray : ApplicationContext {
         public int 冷却分钟{get;set;}
         [Browsable(false)]public int X{get;set;}
         [Browsable(false)]public int Y{get;set;}
-        public Options(){悬停展开=true;自动避让=true;模式=View.胶囊;常驻位置=Corner.右下角;界面缩放=120;轮播秒数=3;不透明度百分比=95;置顶=true;全屏时隐藏=true;弹出提醒=false;
+        public Options(){Language="auto";悬停展开=true;自动避让=true;模式=View.胶囊;常驻位置=Corner.右下角;界面缩放=120;轮播秒数=3;不透明度百分比=95;置顶=true;全屏时隐藏=true;弹出提醒=false;
             内存百分比=90;内存持续秒=30;CPU百分比=95;CPU持续秒=60;系统盘剩余GiB=10;半小时增长MiB=2048;延迟毫秒=200;冷却分钟=10;X=int.MinValue;}
     }
     static readonly string folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"MemoryTrayPlus");
@@ -251,7 +252,7 @@ partial class MemoryTray : ApplicationContext {
                 Query(root,"SELECT * FROM Win32_PerfFormattedData_PerfDisk_PhysicalDisk WHERE Name='_Total'",m=>{
                     h.busy=Math.Max(0,100-Num(m,"PercentIdleTime"));
                     h.read=Num(m,"DiskReadBytesPersec");h.write=Num(m,"DiskWriteBytesPersec");
-                    h.disk=P(h.busy)+"   读 "+Rate(h.read)+"   写 "+Rate(h.write);});
+                    h.disk=P(h.busy)+L("   读 ")+Rate(h.read)+L("   写 ")+Rate(h.write);});
                 var engines=new Dictionary<string,double>();
                 Query(root,"SELECT Name,UtilizationPercentage FROM Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine",m=>{
                     string key=m["Name"].ToString();int pos=key.IndexOf("luid_");if(pos>=0)key=key.Substring(pos);
@@ -272,7 +273,7 @@ partial class MemoryTray : ApplicationContext {
                 h.free=new DriveInfo(Path.GetPathRoot(Environment.SystemDirectory)).AvailableFreeSpace/1073741824.0;
                 if(!String.IsNullOrEmpty(target))using(var ping=new Ping()){
                     var r=ping.Send(target,900);
-                    if(r.Status==IPStatus.Success){h.delay=r.RoundtripTime;h.ping=h.delay+" ms";}else h.ping="无响应";
+                    if(r.Status==IPStatus.Success){h.delay=r.RoundtripTime;h.ping=h.delay+" ms";}else h.ping=L("无响应");
                 }
             }catch{}finally{hw=h;scanning=false;}
         });
@@ -286,7 +287,7 @@ partial class MemoryTray : ApplicationContext {
         }catch{}
     }
     string Snapshot(){
-        return "内存 "+P(valid?Percent(current):-1)+"   CPU "+P(cpu)+"   磁盘 "+P(hw.busy)+"   "+String.Join("  ·  ",ranks.Take(3).Select(g=>TitleOf(g)+" "+MB(g.bytes)));
+        return L("内存 ")+P(valid?Percent(current):-1)+"   CPU "+P(cpu)+L("   磁盘 ")+P(hw.busy)+"   "+String.Join("  ·  ",ranks.Take(3).Select(g=>TitleOf(g)+" "+MB(g.bytes)));
     }
     void Check(string key,bool high,int duration,string message){
         double now=clock.Elapsed.TotalSeconds;
@@ -302,11 +303,11 @@ partial class MemoryTray : ApplicationContext {
     void Monitor(){
         Check("ram",valid&&Percent(current)>=opt.内存百分比,opt.内存持续秒,Pressure()+"  "+GrowthHint());
         Check("pressure",(lowMemory||pagePressure)&&valid&&Percent(current)<opt.内存百分比,20,Pressure()+"  "+GrowthHint());
-        Check("cpu",cpu>=opt.CPU百分比,opt.CPU持续秒,"CPU 持续偏高");
-        Check("disk",hw.busy>=95,15,"磁盘持续繁忙");
-        Check("free",hw.free>=0&&hw.free<opt.系统盘剩余GiB,3,"系统盘剩余 "+hw.free.ToString("0.0")+" GiB");
-        Check("net",!online,12,"未检测到活动网关");
-        Check("ping",hw.delay>=opt.延迟毫秒,10,"网络延迟偏高 "+hw.ping);
+        Check("cpu",cpu>=opt.CPU百分比,opt.CPU持续秒,L("CPU 持续偏高"));
+        Check("disk",hw.busy>=95,15,L("磁盘持续繁忙"));
+        Check("free",hw.free>=0&&hw.free<opt.系统盘剩余GiB,3,L("系统盘剩余 ")+hw.free.ToString("0.0")+" GiB");
+        Check("net",!online,12,L("未检测到活动网关"));
+        Check("ping",hw.delay>=opt.延迟毫秒,10,L("网络延迟偏高 ")+hw.ping);
         double t=clock.Elapsed.TotalSeconds;
         if(t>=extraAt&&!scanning){extraAt=t+(Compact?10:5);ExtraSample();}
         if(t<minute)return;
@@ -316,7 +317,7 @@ partial class MemoryTray : ApplicationContext {
         while(growth.Count>1&&growth.ElementAt(1).Item1<=t-1800)growth.Dequeue();
         if(t-growth.Peek().Item1>=1800)foreach(var g in ranks){
             long b;if(growth.Peek().Item2.TryGetValue(g.name,out b))
-                Check("growth/"+g.name,g.bytes-b>=opt.半小时增长MiB*1048576L,0,TitleOf(g)+" 半小时增长 "+MB(g.bytes-b));
+                Check("growth/"+g.name,g.bytes-b>=opt.半小时增长MiB*1048576L,0,TitleOf(g)+L(" 半小时增长 ")+MB(g.bytes-b));
         }
     }
 
@@ -377,11 +378,11 @@ partial class MemoryTray : ApplicationContext {
         panel.FormClosing+=(s,e)=>{if(e.CloseReason==CloseReason.UserClosing){e.Cancel=true;SetTrayOnly(true);}};
         LayoutPanel();
     }
-    MemoryTray(){
+    MemoryTray(Options settings=null){
         if(!test){
             Directory.CreateDirectory(folder);
             LoadGameProfile();
-            try{opt=json.Deserialize<Options>(File.ReadAllText(config))??new Options();}catch{}
+            if(settings!=null)opt=settings;
             try{using(var key=Registry.CurrentUser.OpenSubKey(reg))opt.开机启动=key!=null&&key.GetValue("MemoryTrayPlus")!=null;}catch{}
         }
         bool migrate=opt.布局版本<2;
@@ -389,7 +390,7 @@ partial class MemoryTray : ApplicationContext {
             opt.布局版本=2;opt.模式=View.胶囊;
         }
         hidden=opt.仅托盘;
-        themeLight=opt.浅色;Setup();Theme();Sample();Monitor();tray.Visible=!test;RestartRotation();
+        themeLight=opt.浅色;Setup();InitLanguages();Theme();Sample();Monitor();tray.Visible=!test;RestartRotation();
         if(migrate)Save();
         if(!test)Visibility();else {CheckDesktop();CheckFeatures();}
         nextSample=Now+Cadence()/1000.0;
@@ -399,7 +400,7 @@ partial class MemoryTray : ApplicationContext {
             if(test){
                 bool ready=minuteTest&&clock.Elapsed.TotalSeconds>=73;
                 if((!minuteTest&&Now>=13)||ready){try{Preview();}catch(Exception ex){Trace(ex.ToString());Environment.ExitCode=1;}ExitThread();return;}
-                Trace(Carousel()+"  "+P(cpu)+"  "+hw.disk+"  GPU "+P(hw.gpu)+"  "+hw.vram+"  温度 "+CurrentHeat().Summary+"  电池 "+hw.battery+"  "+hw.ping);
+                Trace(Carousel()+"  "+P(cpu)+"  "+hw.disk+"  GPU "+P(hw.gpu)+"  "+hw.vram+L("  温度 ")+CurrentHeat().Summary+L("  电池 ")+hw.battery+"  "+hw.ping);
 
             }
         };

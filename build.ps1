@@ -8,7 +8,7 @@ if (-not (Test-Path -LiteralPath $compiler)) {
 }
 
 $sources = @(
-    'MemoryTrayPlus.cs', 'MemoryTray.UI.cs', 'Thermal.cs', 'Desktop.cs',
+    'MemoryTrayPlus.cs', 'MemoryTray.UI.cs', 'Language.cs', 'Thermal.cs', 'Desktop.cs',
     'Capsule.cs', 'Taskbar.cs', 'Motion.cs', 'Startup.cs', 'TaskControl.cs',
     'DeltaCleanup.cs', 'Games.cs', 'Cleanup.UI.cs', 'GamePicker.cs'
 )

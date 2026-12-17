@@ -42,13 +42,13 @@ partial class MemoryTray {
         public double? Delta;
         public string Change{
             get{
-                if(Source==null)return "暂无读数";
-                if(!Delta.HasValue)return "采样中";
-                if(Delta==0)return "持平";
-                return (Delta>0?"升高 ":"下降 ")+Math.Abs(Delta.Value).ToString("0.#")+"°C";
+                if(Source==null)return L("暂无读数");
+                if(!Delta.HasValue)return L("采样中");
+                if(Delta==0)return L("持平");
+                return (Delta>0?L("升高 "):L("下降 "))+Math.Abs(Delta.Value).ToString("0.#")+"°C";
             }
         }
-        public string Summary {get{return Source==null?"温度暂无读数":Source.Label+" "+Source.Degrees+"  近1分钟 "+Change;}}
+        public string Summary {get{return Source==null?L("温度暂无读数"):L(Source.Label)+" "+Source.Degrees+L("  近1分钟 ")+Change;}}
     }
     sealed class ThermalWindow {
         readonly Queue<Trend> last=new Queue<Trend>();

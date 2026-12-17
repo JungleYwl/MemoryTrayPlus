@@ -55,6 +55,7 @@ partial class MemoryTray {
         MouseAt(fly,0x201,pt);MouseAt(fly,0x202,pt);
     }
     void Press(string name){
+        name=L(name);
         var b=page.Controls.OfType<Button>().Single(x=>x.Text==name||x.AccessibleName==name);
         if(!b.Enabled)throw new Exception("Disabled "+name);
         b.PerformClick();
@@ -142,6 +143,16 @@ partial class MemoryTray {
         }
     }
     async Task TestWidget(){
+        Require(!UseEnglish("auto",new System.Globalization.CultureInfo("zh-CN"))&&
+            UseEnglish("auto",new System.Globalization.CultureInfo("fr-FR")),"system language fallback");
+        foreach(string code in new[]{"en","zh-CN","auto","en"}){
+            var choice=languages.DropDownItems.Cast<ToolStripMenuItem>().Single(x=>(string)x.Tag==code);
+            choice.PerformClick();
+            Require(choice.Checked&&json.Deserialize<Options>(File.ReadAllText(config)).Language==code,"persist language "+code);
+            string expected=code=="en"?"Memory ranking":code=="zh-CN"?"内存排行":L("内存排行");
+            Require(menu.Items.Cast<ToolStripItem>().Any(x=>x.Text==expected),"menu language "+code);
+            Require(games.All(x=>x.Matches(x.Title)&&x.Matches(Translate(x.Title))),"bilingual game search "+code);
+        }
         TestScrolling();
         await TestOtherThread();await Task.Delay(75);
         string state=json.Serialize(opt);
@@ -219,7 +230,7 @@ partial class MemoryTray {
         var pos=panel.PointToScreen(new Point(U(25),U(14)));
         ListTestInput(panel.Handle,0x7b,panel.Handle,new IntPtr((pos.Y<<16)|(pos.X&65535)));
         Require(menu.Visible&&IsWindowEnabled(menu.Handle),"widget native context menu");
-        var itemToClick=menu.Items.Cast<ToolStripItem>().Single(x=>x.Text=="内存排行");
+        var itemToClick=menu.Items.Cast<ToolStripItem>().Single(x=>x.Text==L("内存排行"));
         itemToClick.PerformClick();menu.Close();await Completed(hist);CheckPage("ranking");
         WidgetClick(23,15);FlyClick(143,174);CheckPage("growth");
         WidgetClick(90,15);CheckPage("ranking");
@@ -242,7 +253,7 @@ partial class MemoryTray {
         LeavePlugin();await Completed(review);await Completed(root);
         Require(!await review,"batch confirmation dismissed without executing");NoPages();
         await Task.Delay(90);
-        var code=History();CheckPage("history");
+        var historyPage=History();CheckPage("history");
         foreach(View mode in Enum.GetValues(typeof(View))){
             ChangeMode(mode);panel.Opacity=0;
             Require(page!=null&&panel.Visible&&IsWindowEnabled(panel.Handle),"mode while page open "+mode);
@@ -255,7 +266,7 @@ partial class MemoryTray {
         WidgetClick(W-35,14);panel.Opacity=0;
         Require(opt.模式==View.日常,"collapse widget");
         ChangeMode(View.胶囊);panel.Opacity=0;
-        page.Close();await Completed(code);NoPages();
+        page.Close();await Completed(historyPage);NoPages();
         opt.交互动效=MotionChoice.轻柔;
         for(int i=0;i<4;i++){WidgetClick(107,15);CheckPage("ranking");WidgetClick(107,15);NoPages();}
         await Task.Delay(280);

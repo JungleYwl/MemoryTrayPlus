@@ -250,8 +250,8 @@ partial class MemoryTray {
     }
     void SmallHeat(Graphics g,float x,float y,float width){
         var t=CurrentHeat();
-        if(t.Source==null){T(g,"温度 —",x,y,width,11,sub,false,1);return;}
-        string sensor=t.Source.Label=="CPU 核心峰值"?"CPU":t.Source.Label=="系统热区"?"热区":t.Source.Label;
+        if(t.Source==null){T(g,L("温度 —"),x,y,width,11,sub,false,1);return;}
+        string sensor=t.Source.Label=="CPU 核心峰值"?"CPU":t.Source.Label=="系统热区"?L("热区"):L(t.Source.Label);
         string value=sensor+" "+t.Source.Degrees;
         if(!t.Delta.HasValue){
             T(g,value,x,y,width-26,10.6f,sub,false,1);
@@ -270,7 +270,7 @@ partial class MemoryTray {
         if(!slim)Box(g,raised,5,y-10,W-10,20,7);
         Feedback(g,panelTouch[3],5,y-10,W-10,20,7);
         var r=FocusGroup();
-        if(r==null){T(g,IsPinned?"应用未运行":"读取中",12,y,W-24,11,sub);return;}
+        if(r==null){T(g,IsPinned?L("应用未运行"):L("读取中"),12,y,W-24,11,sub);return;}
         float x=10;
         if(!slim&&!Redact){AppIcon(g,r,11,y-7,14);x=29;}
         var tag=FocusTag(r);
@@ -292,13 +292,13 @@ partial class MemoryTray {
         }
         if(!SecondPage){
             T(g,"GPU  "+P(h.gpu),10,a,75,10.9f,fg,true,0,true);
-            T(g,"磁盘  "+P(h.busy),85,a,79,10.6f,fg,true);
-            T(g,"延迟  "+h.ping,10,b,85,10.6f,sub);
-            T(g,"电池健康  "+h.battery,98,b,82,10.6f,sub);
+            T(g,L("磁盘  ")+P(h.busy),85,a,79,10.6f,fg,true);
+            T(g,L("延迟  ")+h.ping,10,b,85,10.6f,sub);
+            T(g,L("电池健康  ")+h.battery,98,b,82,10.6f,sub);
         }else{
-            T(g,"显存",10,a,34,10.5f,sub);
+            T(g,L("显存"),10,a,34,10.5f,sub);
             T(g,h.vram.Replace(" MiB","M").Replace(" GiB","G"),40,a,137,11,fg,true,1,true);
-            T(g,"读写",10,b,34,10.5f,sub);
+            T(g,L("读写"),10,b,34,10.5f,sub);
             string rate=h.read<0?"—":DeskRate(h.read)+" / "+DeskRate(h.write);
             T(g,rate,40,b,137,10.8f,fg,true,1,true);
         }
@@ -350,7 +350,7 @@ partial class MemoryTray {
         HeaderActions(g,open);
         Arrow(g,14,36,true,green);T(g,DeskRate(down),23,36,49,10.9f,fg,true,0,true);
         Arrow(g,81,36,false,blue);T(g,DeskRate(up),90,36,51,10.9f,fg,true,0,true);
-        T(g,valid?"余 "+(current.available/1073741824.0).ToString("0.0")+"G":"—",140,36,57,10.7f,sub,false,1);
+        T(g,valid?L("余 ")+(current.available/1073741824.0).ToString("0.0")+"G":"—",140,36,57,10.7f,sub,false,1);
         string mem=valid?((current.total-current.available)/1073741824.0).ToString("0.0")+" / "+
             (current.total/1073741824.0).ToString("0.0")+" G":"—";
         var temps=hw.temp;
@@ -611,8 +611,8 @@ partial class MemoryTray {
     SheetForm Sheet(string title,string desc,int w,int h,Func<string> heading=null){
         var f=new SheetForm{Text=title+"    ·    MemoryTray",StartPosition=FormStartPosition.CenterScreen,FormBorderStyle=FormBorderStyle.None,MaximizeBox=false,MinimizeBox=false,ShowIcon=false,AutoScaleMode=AutoScaleMode.None,ClientSize=new Size(U(w),U(h)),BackColor=surface,ForeColor=fg,Font=Face(U(13)),KeyPreview=true};
         using(var clip=PathRound(0,0,f.Width,f.Height,U(15)))f.Region=new Region(clip);
-        var close=QuietButton(f,"关闭",w-53,16,36,()=>f.Close(),Mark.Close);
-        close.AccessibleName="关闭";
+        var close=QuietButton(f,L("关闭"),w-53,16,36,()=>f.Close(),Mark.Close);
+        close.AccessibleName=L("关闭");
         Point mouse=Point.Empty;
         f.MouseDown+=(s,e)=>{if(e.Button==MouseButtons.Left&&e.Y<U(73))mouse=e.Location;};
         f.MouseMove+=(s,e)=>{if(e.Button==MouseButtons.Left&&!mouse.IsEmpty)f.Location=new Point(Cursor.Position.X-mouse.X,Cursor.Position.Y-mouse.Y);};
@@ -636,7 +636,7 @@ partial class MemoryTray {
             Position(f,body,24,65,412,125);
             if(body.TextLength>0&&body.GetPositionFromCharIndex(body.TextLength-1).Y+body.Font.Height>body.Height)
                 body.ScrollBars=ScrollBars.Vertical;
-            f.ActiveControl=ActionButton(f,"关闭",340,214,96,()=>f.Close());
+            f.ActiveControl=ActionButton(f,L("关闭"),340,214,96,()=>f.Close());
             await OpenSheet(f,"details",owner);
         }
     }
@@ -767,7 +767,7 @@ partial class MemoryTray {
             input.KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Up)Number++;if(e.KeyCode==Keys.Down)Number--;};
             foreach(int sign in new[]{-1,1}){
                 int step=sign;
-                var btn=new SoftButton(app){FlatStyle=FlatStyle.Flat,Text=step>0?"+":"−",Font=Face(app.U(15),true,true),Cursor=Cursors.Hand,BackColor=BackColor,ForeColor=app.accent,AccessibleName=step>0?"增加":"减少"};
+                var btn=new SoftButton(app){FlatStyle=FlatStyle.Flat,Text=step>0?"+":"−",Font=Face(app.U(15),true,true),Cursor=Cursors.Hand,BackColor=BackColor,ForeColor=app.accent,AccessibleName=step>0?L("增加"):L("减少")};
                 btn.FlatAppearance.MouseOverBackColor=app.surface;btn.FlatAppearance.BorderSize=0;btn.Click+=(s,e)=>Number+=step;
                 app.Position(this,btn,step>0?82:0,0,26,28);
             }
@@ -776,7 +776,7 @@ partial class MemoryTray {
     }
     async Task Settings(){
         if(!BeginPage("settings"))return;
-        using(var f=Sheet("偏好设置","自定义悬浮窗和提醒，保存后生效。",476,548)){
+        using(var f=Sheet(L("偏好设置"),L("自定义悬浮窗和提醒，保存后生效。"),476,548)){
             var copy=json.Deserialize<Options>(json.Serialize(opt));
             View originalMode=copy.模式;
             var bodies=new List<Panel>();
@@ -816,61 +816,61 @@ partial class MemoryTray {
                     };
                     foreach(View v in new[]{View.胶囊,View.迷你,View.极简,View.日常,View.详细}){
                         View pick=v;
-                        var b=ActionButton(selector,v.ToString(),choices.Count*51,0,50,()=>{copy.模式=pick;choose();});b.Tag=v;
+                        var b=ActionButton(selector,L(v.ToString()),choices.Count*51,0,50,()=>{copy.模式=pick;choose();});b.Tag=v;
                         b.Height=U(28);b.Font=Face(U(12));
 
                         choices.Add(b);
                     }
-                    add("显示模式",selector,255);choose();
-                    number("界面及字体缩放（100–150%）",copy.界面缩放,100,150,v=>copy.界面缩放=v);
-                    number("前三名轮播间隔（秒）",copy.轮播秒数,1,100000,v=>copy.轮播秒数=v);
-                    number("不透明度（%）",copy.不透明度百分比,30,100,v=>copy.不透明度百分比=v);
-                    toggle("使用浅色主题",copy.浅色,v=>copy.浅色=v);
-                    toggle("窗口置顶",copy.置顶,v=>copy.置顶=v);
-                    toggle("靠近屏幕边缘时收起",copy.靠边收起,v=>copy.靠边收起=v);
+                    add(L("显示模式"),selector,255);choose();
+                    number(L("界面及字体缩放（100–150%）"),copy.界面缩放,100,150,v=>copy.界面缩放=v);
+                    number(L("前三名轮播间隔（秒）"),copy.轮播秒数,1,100000,v=>copy.轮播秒数=v);
+                    number(L("不透明度（%）"),copy.不透明度百分比,30,100,v=>copy.不透明度百分比=v);
+                    toggle(L("使用浅色主题"),copy.浅色,v=>copy.浅色=v);
+                    toggle(L("窗口置顶"),copy.置顶,v=>copy.置顶=v);
+                    toggle(L("靠近屏幕边缘时收起"),copy.靠边收起,v=>copy.靠边收起=v);
 
                 }else if(page==1){
-                    toggle("弹出异常提醒",copy.弹出提醒,v=>copy.弹出提醒=v);
-                    number("内存占用达到（%）",copy.内存百分比,1,100,v=>copy.内存百分比=v);
-                    number("内存持续时间（秒）",copy.内存持续秒,1,100000,v=>copy.内存持续秒=v);
-                    number("CPU 占用达到（%）",copy.CPU百分比,1,100,v=>copy.CPU百分比=v);
-                    number("CPU 持续时间（秒）",copy.CPU持续秒,1,100000,v=>copy.CPU持续秒=v);
-                    number("系统盘剩余不足（GiB）",copy.系统盘剩余GiB,1,100000,v=>copy.系统盘剩余GiB=v);
-                    number("同类提醒间隔（分钟）",copy.冷却分钟,1,100000,v=>copy.冷却分钟=v);
+                    toggle(L("弹出异常提醒"),copy.弹出提醒,v=>copy.弹出提醒=v);
+                    number(L("内存占用达到（%）"),copy.内存百分比,1,100,v=>copy.内存百分比=v);
+                    number(L("内存持续时间（秒）"),copy.内存持续秒,1,100000,v=>copy.内存持续秒=v);
+                    number(L("CPU 占用达到（%）"),copy.CPU百分比,1,100,v=>copy.CPU百分比=v);
+                    number(L("CPU 持续时间（秒）"),copy.CPU持续秒,1,100000,v=>copy.CPU持续秒=v);
+                    number(L("系统盘剩余不足（GiB）"),copy.系统盘剩余GiB,1,100000,v=>copy.系统盘剩余GiB=v);
+                    number(L("同类提醒间隔（分钟）"),copy.冷却分钟,1,100000,v=>copy.冷却分钟=v);
                 }else if(page==2){
-                    toggle("全屏时隐藏",copy.全屏时隐藏,v=>copy.全屏时隐藏=v);
-                    toggle("登录 Windows 后启动",copy.开机启动,v=>copy.开机启动=v);
-                    number("半小时内存增长（MiB）",copy.半小时增长MiB,1,100000,v=>copy.半小时增长MiB=v);
-                    number("网络延迟达到（毫秒）",copy.延迟毫秒,1,100000,v=>copy.延迟毫秒=v);
+                    toggle(L("全屏时隐藏"),copy.全屏时隐藏,v=>copy.全屏时隐藏=v);
+                    toggle(L("登录 Windows 后启动"),copy.开机启动,v=>copy.开机启动=v);
+                    number(L("半小时内存增长（MiB）"),copy.半小时增长MiB,1,100000,v=>copy.半小时增长MiB=v);
+                    number(L("网络延迟达到（毫秒）"),copy.延迟毫秒,1,100000,v=>copy.延迟毫秒=v);
                     var target=new TextBox{Text=copy.测速主机,BackColor=lift,ForeColor=fg,BorderStyle=BorderStyle.FixedSingle};
-                    add("延迟测试地址",target,185);readback.Add(()=>copy.测速主机=target.Text.Trim());
+                    add(L("延迟测试地址"),target,185);readback.Add(()=>copy.测速主机=target.Text.Trim());
                     body.Paint+=(s,e)=>{
                         var st=e.Graphics.Save();Prepare(e.Graphics,scale);
-                        T(e.Graphics,"留空时测试默认网关，也可以填写主机名或 IP。",17,269,400,12,sub);
+                        T(e.Graphics,L("留空时测试默认网关，也可以填写主机名或 IP。"),17,269,400,12,sub);
                         e.Graphics.Restore(st);
                     };
                 }else{
-                    toggle("在主任务栏显示",copy.任务栏显示,v=>copy.任务栏显示=v);
+                    toggle(L("在主任务栏显示"),copy.任务栏显示,v=>copy.任务栏显示=v);
                     body.Paint+=(s,e)=>{
                         var g=e.Graphics;var state=g.Save();Prepare(g,scale);
                         Line(g,border,16,48,416,48);
-                        T(g,"横向任务栏",20,80,130,14,fg,true);
-                        T(g,"左右排列",20,104,140,12,sub);
-                        T(g,"纵向任务栏",20,164,130,14,fg,true);
-                        T(g,"上下排列",20,188,140,12,sub);
+                        T(g,L("横向任务栏"),20,80,130,14,fg,true);
+                        T(g,L("左右排列"),20,104,140,12,sub);
+                        T(g,L("纵向任务栏"),20,164,130,14,fg,true);
+                        T(g,L("上下排列"),20,188,140,12,sub);
                         var one=g.Save();g.TranslateTransform(214,75);DrawBar(g,new Size(191,33),false,1);g.Restore(one);
                         var two=g.Save();g.TranslateTransform(281,124);DrawBar(g,new Size(48,96),true,1);g.Restore(two);
                         Line(g,border,16,239,416,239);
-                        T(g,"随任务栏方向自动切换，悬停查看内存排行。",18,262,399,12,sub);
-                        T(g,"空间不足时仅显示托盘图标，空位恢复后自动返回。",18,290,400,12,sub);
-                        T(g,"关闭后恢复桌面小窗和原来的位置。",18,317,398,12,sub);
+                        T(g,L("随任务栏方向自动切换，悬停查看内存排行。"),18,262,399,12,sub);
+                        T(g,L("空间不足时仅显示托盘图标，空位恢复后自动返回。"),18,290,400,12,sub);
+                        T(g,L("关闭后恢复桌面小窗和原来的位置。"),18,317,398,12,sub);
                         g.Restore(state);
                     };
                 }
             }
-            Tabs(f,new[]{"外观","提醒","监控","任务栏"},100,i=>{for(int j=0;j<4;j++)bodies[j].Visible=j==i;});
-            QuietButton(f,"取消",254,492,92,()=>f.Close());
-            ActionButton(f,"保存设置",356,492,98,()=>{
+            Tabs(f,new[]{L("外观"),L("提醒"),L("监控"),L("任务栏")},100,i=>{for(int j=0;j<4;j++)bodies[j].Visible=j==i;});
+            QuietButton(f,L("取消"),254,492,92,()=>f.Close());
+            ActionButton(f,L("保存设置"),356,492,98,()=>{
                 try{
                     // Keep changes made via the live widget while settings was open.
                     View selectedMode=copy.模式;
@@ -1011,7 +1011,7 @@ partial class MemoryTray {
             public ScrollThumb(SheetList list,MemoryTray app){
                 this.list=list;this.app=app;TabStop=false;
                 SetStyle(ControlStyles.Selectable,false);DoubleBuffered=true;
-                BackColor=list.BackColor;AccessibleRole=AccessibleRole.ScrollBar;AccessibleName="垂直滚动";
+                BackColor=list.BackColor;AccessibleRole=AccessibleRole.ScrollBar;AccessibleName=L("垂直滚动");
             }
             public bool Sync(){
                 int n=list.Items.Count,t=Math.Max(0,list.TopIndex);
@@ -1063,33 +1063,33 @@ partial class MemoryTray {
     }
     async Task Ranking(string previewName="ranking"){
         if(!BeginPage(previewName))return;
-        using(var f=Sheet("内存排行","",604,510))
+        using(var f=Sheet(L("内存排行"),"",604,510))
         using(var tips=new ToolTip{InitialDelay=550,AutoPopDelay=8500}){
             string status="";
             bool restarting=false,canElevate=!administrator&&HasAdminTokenAvailable();
             Action<string> reportStatus=text=>{status=text;f.Invalidate();};
-            var clean=ActionButton(f,"一键清理",427,18,108,async ()=>await OpenCleanup(f),true);
+            var clean=ActionButton(f,L("一键清理"),427,18,108,async ()=>await OpenCleanup(f),true);
             clean.Symbol=Mark.Sweep;
-            tips.SetToolTip(clean,"选择游戏，查看可以关闭的应用");
+            tips.SetToolTip(clean,L("选择游戏，查看可以关闭的应用"));
             if(canElevate){
-                var admin=QuietButton(f,"以管理员运行",285,18,132,()=>{
+                var admin=QuietButton(f,L("以管理员运行"),285,18,132,()=>{
                     if(AskAdministrator(f)){restarting=true;f.Close();}
-                    else reportStatus("当前为普通权限，监控仍在运行。");
+                    else reportStatus(L("当前为普通权限，监控仍在运行。"));
                 },Mark.Shield);
                 admin.Font=Face(U(12));
             }
             var list=Rows(f,104,560,336,48);
-            list.AccessibleName="内存排行，按内存从高到低，回车查看详情";
+            list.AccessibleName=L("内存排行，按内存从高到低，回车查看详情");
             f.Paint+=(s,e)=>{
                 var g=e.Graphics;
                 if(!canElevate){
                     DrawMark(g,Mark.Shield,administrator?331:343,29,14,sub);
-                    T(g,administrator?"管理员模式":"标准账户",346,36,65,12,sub,false,1);
+                    T(g,administrator?L("管理员模式"):L("标准账户"),346,36,65,12,sub,false,1);
                 }
-                T(g,status.Length==0?"同名进程已合并   ·   每 3 秒更新":status,24,59,status.Length==0?344:553,12,sub);
-                T(g,"应用",64,86,159,12,sub);
-                T(g,"进程数",231,86,58,12,sub,false,1);
-                T(g,"内存占用",381,86,67,12,sub,false,1);
+                T(g,status.Length==0?L("同名进程已合并   ·   每 3 秒更新"):status,24,59,status.Length==0?344:553,12,sub);
+                T(g,L("应用"),64,86,159,12,sub);
+                T(g,L("进程数"),231,86,58,12,sub,false,1);
+                T(g,L("内存占用"),381,86,67,12,sub,false,1);
                 DrawMark(g,Mark.Down,451,79,14,sub);
                 T(g,"CPU",481,86,66,12,sub,false,1,true);
                 Line(g,border,24,101,580,101,.8f);
@@ -1099,7 +1099,7 @@ partial class MemoryTray {
             list.DrawItem+=(s,e)=>{
                 var g=e.Graphics;var st=g.Save();g.TranslateTransform(0,e.Bounds.Y);Prepare(g,scale);
                 var app=list.Items[e.Index] as Group;
-                if(app==null){T(g,"正在读取应用占用…",0,24,547,13,sub,false,2);g.Restore(st);return;}
+                if(app==null){T(g,L("正在读取应用占用…"),0,24,547,13,sub,false,2);g.Restore(st);return;}
                 bool selected=(e.State&DrawItemState.Selected)!=0;
                 T(g,(e.Index+1).ToString(),4,24,31,12,selected?accent:sub,false,2,true);
                 AppIcon(g,app,42,14,20);
@@ -1119,7 +1119,7 @@ partial class MemoryTray {
                 try{
                     list.Items.Clear();
                     foreach(var app in ranks)list.Items.Add(app);
-                    if(ranks.Count==0)list.Items.Add("正在读取应用占用");
+                    if(ranks.Count==0)list.Items.Add(L("正在读取应用占用"));
                     if(old!=null)list.SelectedIndex=ranks.FindIndex(a=>a.name==old.name);
                     else if(initial&&ranks.Count>0)list.SelectedIndex=Math.Min(place,ranks.Count-1);
                     initial=false;
@@ -1128,10 +1128,10 @@ partial class MemoryTray {
             };
             Action<Action<Group>> use=fn=>{
                 var app=list.SelectedItem as Group;
-                if(app==null){reportStatus("请先选择要操作的应用。");return;}
+                if(app==null){reportStatus(L("请先选择要操作的应用。"));return;}
                 try{fn(app);}catch(Exception ex){MessageBox.Show(f,ex.Message);}
             };
-            Action details=()=>use(a=>ShowDetails(f,"进程详情",a+"\nCPU  "+P(a.cpu)+"\nPID  "+String.Join(", ",a.ids)));
+            Action details=()=>use(a=>ShowDetails(f,L("进程详情"),a+"\nCPU  "+P(a.cpu)+"\nPID  "+String.Join(", ",a.ids)));
             list.DoubleClick+=(s,e)=>details();
             list.KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Enter){e.SuppressKeyPress=true;details();}};
             string hovered=null;
@@ -1152,17 +1152,17 @@ partial class MemoryTray {
                 tips.SetToolTip(list,hint);
             };
             f.ActiveControl=list;
-            QuietButton(f,"进程详情",15,458,102,details,Mark.Info).ForeColor=fg;
-            var folder=QuietButton(f,"文件位置",120,458,102,()=>use(a=>{
+            QuietButton(f,L("进程详情"),15,458,102,details,Mark.Info).ForeColor=fg;
+            var folder=QuietButton(f,L("文件位置"),120,458,102,()=>use(a=>{
                 using(var proc=Process.GetProcessById(a.ids[0]))if(proc.ProcessName==a.name)Launch("explorer.exe","/select,\""+proc.MainModule.FileName+"\"");
             }),Mark.Folder);
-            folder.AccessibleName="打开文件位置";
-            QuietButton(f,"固定显示",225,458,102,()=>use(a=>{SetPin(a.name);f.Close();}),Mark.Pin);
-            QuietButton(f,"任务管理器",335,458,118,()=>Launch("taskmgr.exe"),Mark.Monitor);
+            folder.AccessibleName=L("打开文件位置");
+            QuietButton(f,L("固定显示"),225,458,102,()=>use(a=>{SetPin(a.name);f.Close();}),Mark.Pin);
+            QuietButton(f,L("任务管理器"),335,458,118,()=>Launch("taskmgr.exe"),Mark.Monitor);
             using(var t=new System.Windows.Forms.Timer{Interval=3000}){
-                var closeApp=QuietButton(f,"关闭应用",487,458,102,async ()=>{
+                var closeApp=QuietButton(f,L("关闭应用"),487,458,102,async ()=>{
                     var app=list.SelectedItem as Group;
-                    if(app==null){reportStatus("请先选择要操作的应用。");return;}
+                    if(app==null){reportStatus(L("请先选择要操作的应用。"));return;}
                     t.Stop();
                     try{
                         TaskPlan plan=PlanTasks(app);
@@ -1191,27 +1191,28 @@ partial class MemoryTray {
     }
     async Task History(){
         if(!BeginPage("history"))return;
-        using(var f=Sheet("历史记录","按时间倒序排列。双击一条记录可查看完整数据。",622,514)){
+        using(var f=Sheet(L("历史记录"),L("按时间倒序排列。双击一条记录可查看完整数据。"),622,514)){
             var list=Rows(f,139,578,352,87);
             string[] data=new string[0];
             list.DrawItem+=(s,e)=>{
                 if(e.Index<0||e.Index>=data.Length)return;
                 string item=data[e.Index];int cut=item.IndexOf("   ");
                 var g=e.Graphics;var st=g.Save();g.TranslateTransform(0,e.Bounds.Y);Prepare(g,scale);
-                T(g,cut>0?item.Substring(0,cut):"本机记录",16,18,530,12,accent);
+                T(g,cut>0?item.Substring(0,cut):L("本机记录"),16,18,530,12,accent);
                 string info=cut>0?item.Substring(cut).Trim():item;
                 int disk=info.IndexOf("磁盘 ");
+                if(disk<0)disk=info.IndexOf("Disk ",StringComparison.Ordinal);
                 int appStart=disk<0?-1:info.IndexOf("   ",disk+3);
                 T(g,appStart>0?info.Substring(0,appStart):info,16,42,534,13,fg);
                 if(appStart>0)T(g,info.Substring(appStart).Trim(),16,65,536,12,sub);
                 g.Restore(st);
             };
-            list.DoubleClick+=(s,e)=>{if(list.SelectedIndex>=0)ShowDetails(f,"记录详情",data[list.SelectedIndex]);};
-            Tabs(f,new[]{"每分钟采样","异常快照"},117,i=>{
+            list.DoubleClick+=(s,e)=>{if(list.SelectedIndex>=0)ShowDetails(f,L("记录详情"),data[list.SelectedIndex]);};
+            Tabs(f,new[]{L("每分钟采样"),L("异常快照")},117,i=>{
                 string file=i==0?history:eventsFile;
                 try{data=File.Exists(file)?File.ReadAllLines(file).Reverse().Take(1500).ToArray():new string[0];}
                 catch(Exception ex){data=new[]{ex.Message};}
-                if(data.Length==0)data=new[]{i==0?"尚无采样记录":"暂无异常记录"};
+                if(data.Length==0)data=new[]{i==0?L("尚无采样记录"):L("暂无异常记录")};
                 list.BeginUpdate();list.Items.Clear();list.Items.AddRange(data);list.EndUpdate();
             });
             await OpenSheet(f,"history");
@@ -1260,9 +1261,9 @@ partial class MemoryTray {
             }
         }
         extraPage=false;opt.模式=old;opt.X=left;opt.Y=top;LayoutPanel();
-        var historyItem=menu.Items.Cast<ToolStripItem>().First(i=>i.Text=="历史记录与异常");
+        var historyItem=menu.Items.Cast<ToolStripItem>().First(i=>i.Text==L("历史记录与异常"));
         MenuPreview(menu,historyItem,"menu");
-        var modes=menu.Items.OfType<ToolStripMenuItem>().First(i=>i.Text=="显示模式");
+        var modes=menu.Items.OfType<ToolStripMenuItem>().First(i=>i.Text==L("显示模式"));
         MenuPreview(modes.DropDown,modes.DropDownItems[2],"submenu");
         int zoom=opt.界面缩放;
         Corner corner=opt.常驻位置;

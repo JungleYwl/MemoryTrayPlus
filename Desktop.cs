@@ -101,7 +101,7 @@ partial class MemoryTray {
         menu.Items.Add(new ToolStripSeparator());
         menu.Opening+=(s,e)=>{
             anchor.Enabled=!Docked;
-            modes.Text=Docked?"返回桌面并选择模式":"显示模式";
+            modes.Text=Docked?L("返回桌面并选择模式"):L("显示模式");
             trayOnly.Checked=hidden;pin.Checked=opt.锁定位置;pass.Checked=opt.鼠标穿透;quiet.Checked=!opt.弹出提醒;
             foreach(ToolStripItem item in modes.DropDownItems)
                 ((ToolStripMenuItem)item).Checked=(View)item.Tag==opt.模式;
@@ -177,21 +177,21 @@ partial class MemoryTray {
         var heat=CurrentHeat();
         TemperatureMark(g,58,34.5f,sub);
         if(heat.Source==null){
-            T(g,latest.When==0?"正在读取温度":"暂无温度读数",72,34.7f,99,11,sub);
+            T(g,latest.When==0?L("正在读取温度"):L("暂无温度读数"),72,34.7f,99,11,sub);
             return;
         }
         var source=heat.Source;
-        string name=source.Label=="CPU 核心峰值"?"CPU":source.Label=="系统热区"?"热区":source.Label;
+        string name=source.Label=="CPU 核心峰值"?"CPU":source.Label=="系统热区"?L("热区"):L(source.Label);
         T(g,name+" "+source.Degrees,72,34.7f,60,11.2f,sub);
         var delta=heat.Delta;
-        string change=delta.HasValue?(delta==0?"持平":delta.Value.ToString("+0.#;-0.#")+"°"):"采样中";
+        string change=delta.HasValue?(delta==0?L("持平"):delta.Value.ToString("+0.#;-0.#")+"°"):L("采样中");
         Color c=delta>0?amber:delta<0?green:sub;
         if(delta.HasValue&&delta!=0)
             T(g,change,131,34.7f,40,11.8f,c,true,1,true);
         else if(delta.HasValue)
-            T(g,"持平",133,34.7f,38,10.8f,sub,false,1);
+            T(g,L("持平"),133,34.7f,38,10.8f,sub,false,1);
         else{
-            T(g,"采样中",131,34.0f,40,10,sub,false,1);
+            T(g,L("采样中"),131,34.0f,40,10,sub,false,1);
             float t=(float)Math.Max(0,Math.Min(1,heat.Coverage/60));
             Box(g,border,141,41,30,1.25f,.6f);
             Box(g,green,141,41,30*t,1.25f,.6f);
