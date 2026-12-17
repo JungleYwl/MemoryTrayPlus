@@ -1,0 +1,37 @@
+# Build outputs and editor files
+/artifacts/
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.exe
+*.dll
+*.pdb
+*.tmp
+*.log
+
+# Local settings, history and generated previews
+.env
+.env.*
+settings.json
+history.txt
+events.txt
+games-clean.json
+delta-clean.json
+interaction-fixture/
+/*.png
+
+# Pre-Git prototypes and local snapshots
+/MemoryTray.cs
+/*-20??????-??????/
+/capsule/
+/compact/
+/design/
+/hires/
+/mini/
+/motion/
+/overview/
+/studio/
+/taskbar/
+/usage/
