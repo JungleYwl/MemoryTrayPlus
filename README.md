@@ -1,56 +1,81 @@
-# MemoryTray Plus
+<p align="center"><img src="docs/logo.png" width="86" alt=""></p>
 
-在 Windows 桌面或任务栏查看内存占用。默认的胶囊悬浮窗每 3 秒轮播占用最高的三个应用，鼠标停留即可查看各自占用的内存和百分比。
+<h1 align="center">MemoryTray Plus</h1>
 
-![胶囊模式示例，内存占用 68%，Code 使用 2.13 GiB](docs/capsule.png)
+<p align="center">See which apps use the most RAM, right on your Windows desktop or taskbar.</p>
 
-## 编译与启动
+<p align="center">
+  <a href="https://github.com/JungleYwl/MemoryTrayPlus/releases/download/v1.0.0/MemoryTrayPlus.exe"><img src="docs/download.svg" width="316" alt="Download MemoryTrayPlus.exe for Windows · v1.0.0"></a>
+</p>
 
-建议使用 Windows 10 或 11 的 64 位桌面环境，安装 .NET Framework 4.8。项目使用 Windows Forms 和 .NET Framework 自带的 C# 编译器，无需安装 Visual Studio 或启动后端服务。
+<p align="center">
+  <a href="https://github.com/JungleYwl/MemoryTrayPlus/releases/tag/v1.0.0">Release notes &amp; SHA-256</a> ·
+  <a href="README.zh-CN.md">简体中文</a> ·
+  <a href="https://github.com/JungleYwl/MemoryTrayPlus/discussions">Discussions</a>
+</p>
 
-下载仓库并解压，在包含 `build.ps1` 的目录打开 PowerShell，执行以下命令。
+**Windows 10/11 x64 · .NET Framework 4.8 · Simplified Chinese interface.** Download the single EXE and run it from a folder you want to keep. No installer or server is required.
+
+<p align="center">
+  <img src="docs/overview.gif" width="436" alt="The capsule cycles through Chrome, Code and Spotify. The expanded view shows each app’s memory usage and its share of installed RAM.">
+  <br><sub>Top three apps and the growth preview, shown together with sample data. <a href="docs/fly.png">Still image</a></sub>
+</p>
+
+## First minute
+
+1. Look for the percentage in the system tray. Click it to hide or restore the desktop widget.
+2. Hover over the capsule to see available memory, CPU load and the top three apps. Each row shows the app’s working set and its share of physical RAM. The capsule rotates every three seconds by default.
+3. Click the app name for the full ranking. Right-click the widget to change the layout, check growth or prepare for a game. Click outside a panel to dismiss it.
+
+The EXE is unsigned. You can compare its SHA-256 with the [release checksum](https://github.com/JungleYwl/MemoryTrayPlus/releases/tag/v1.0.0) or build from source. Windows may prompt for administrator access at startup. You can decline and keep monitoring with limited access to some processes.
+
+## Pick a view
+
+![Five desktop layouts and horizontal and vertical taskbar previews](docs/modes.png)
+
+| Menu item | What it does |
+| --- | --- |
+| 显示模式 · Display mode | Switch between five sizes. Drag the widget to move it, or choose a desktop corner. |
+| 在任务栏显示 · Show on taskbar | Use free space on the primary taskbar. The widget follows the existing orientation and falls back to the tray when space is tight. |
+| 内存排行 · Memory ranking | Compare apps by working set. Processes with the same name are grouped, so shared pages can be counted more than once. |
+| 增长排行 · Memory growth | See which apps gained the most memory over the last ten minutes, or since sampling began. |
+| 历史记录与异常 · History and alerts | Review past readings and events. Pop-up alerts are off by default. |
+| 设置 · Settings | Adjust scale, opacity, animation, rotation and alert thresholds. |
+| 退出 · Exit | Quit the widget and tray monitor. |
+
+<p align="center">
+  <img src="docs/rank-sample.png" width="49%" alt="App ranking with process counts, RAM and CPU">
+  <img src="docs/growth.png" width="43%" alt="Memory changes over ten minutes">
+</p>
+
+## Before a game
+
+Open **一键清理** (One-click cleanup) and choose a game from the selector at the top. Auto-detection picks the largest running game it recognizes. The [25 profiles](Games.cs) include Delta Force, VALORANT, League of Legends, Counter-Strike 2 and PUBG.
+
+The first estimate uses a per-game budget. Later estimates account for the current session, up to three recent peaks, the memory already in use by the game and 1–2 GiB of extra headroom. Recommendations start with media players and browsers. If enough memory is available, the automatic list stays empty.
+
+<p align="center">
+  <img src="docs/games.png" width="40%" alt="Game selector and search">
+  <img src="docs/cleanup.png" width="49%" alt="Example Delta Force memory budget and two selected apps">
+</p>
+
+**Save your work before confirming.** Review the selected apps and use 保存为默认 to remember choices for just this game. The saved list still requires confirmation. Windowed apps receive a normal close request. Manually selected background processes may be forcibly stopped and lose unsaved data. The estimate cannot guarantee how much memory will be released.
+
+## Sensors and local data
+
+- **Temperature** shows the sensor name and the change after a minute of continuous samples from that source. CPU and GPU readings can come from LibreHardwareMonitor or OpenHardwareMonitor via WMI. Windows thermal zones and NVMe drives may provide other readings. Some systems expose none.
+- **History** and settings live in `%LOCALAPPDATA%\MemoryTrayPlus\`. Review `settings.json`, `history.txt`, `events.txt` and `games-clean.json` before sharing them. They can contain app names and file paths.
+- **Network latency** uses Ping to the default gateway unless you specify another host. The optional start-at-login setting uses the current user's Windows Run key.
+
+## Build and test
+
+Run these commands from the repository root in PowerShell on a 64-bit Windows desktop. The build uses the .NET Framework C# compiler and Windows Forms.
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+.\build.ps1
 .\artifacts\MemoryTrayPlus.exe
 ```
 
-启动后可在系统托盘看到内存百分比。若当前账号可提升权限，Windows 可能弹出管理员授权提示。取消后仍可监控，部分进程的详情和操作会受限。
+For the full test suite, exit the build you just launched and run `.\build.ps1 -Test` in an interactive desktop session. Tests cover temperature changes, taskbar layout, scrolling, panel dismissal, game recommendations and process identity checks. Close tests only target sample programs started by the suite. Temporary previews may show local app names and are removed after the test run.
 
-## 日常使用
-
-| 想做什么 | 操作 |
-| --- | --- |
-| 看内存前三名 | 在胶囊上悬停，或点击左侧百分比。点列表中的应用可临时预览，随后继续轮播。 |
-| 找出内存增长最快的应用 | 点击胶囊中的应用名进入「内存排行」，或右键打开「增长排行」。 |
-| 减少遮挡 | 右键切换胶囊、迷你、极简、日常、详细五种模式。可拖动悬浮窗，或设置常驻角落、全屏隐藏、鼠标穿透。 |
-| 放到任务栏 | 右键勾选「在任务栏显示」。程序适配主任务栏的横向或纵向布局，空位不足时暂时只显示托盘图标。 |
-| 收起或恢复 | 点击其他窗口可收起已打开的面板。左键单击托盘图标隐藏或恢复悬浮窗，右键可打开设置或退出。 |
-
-应用占用按同名进程的工作集合计，百分比以整机物理内存为分母。多个进程可能共享内存，因此各项之和可能与系统总占用不同。
-
-## 游戏前的一键清理
-
-1. 右键打开「一键清理」，点击「选择游戏」。支持三角洲行动、英雄联盟、无畏契约、反恐精英 2 等 [25 款游戏](Games.cs)。自动识别时，优先选择正在运行且占用最高的游戏。
-2. 选择「按需推荐」或手动勾选应用。首次使用时按游戏预估用量，积累数据后参考本次和最近三次游戏的内存峰值，并留出 1 至 2 GiB 余量。推荐优先考虑影音应用和浏览器。
-3. 点击「保存为默认」可为当前游戏记住清单。下次打开时自动勾选，仍需手动确认执行。
-4. **先保存工作，再核对清单并确认清理。** 有窗口的应用会收到正常关闭请求。手动选择的后台进程可能被强制结束，未保存的数据可能丢失。
-
-清理会跳过已识别的游戏、反作弊组件、常用语音工具和受保护进程。执行前会复核进程身份。实际释放量取决于应用是否退出及其共享内存情况。
-
-## 温度、记录与隐私
-
-- **温度**会标注传感器来源。可读取 LibreHardwareMonitor 或 OpenHardwareMonitor 通过 WMI 提供的 CPU、GPU 温度，也可读取系统热区或 NVMe 硬盘温度。连续采样约一分钟后显示同一传感器的温差。没有可用传感器时显示暂无读数。
-- **记录与提醒**可从「历史记录与异常」查看。可设置内存、CPU、系统盘剩余空间、半小时内存增长和网络延迟等阈值，弹出提醒默认关闭。
-- **本地数据**保存在 `%LOCALAPPDATA%\MemoryTrayPlus\`。设置文件为 `settings.json`，历史和异常记录为 `history.txt`、`events.txt`，游戏配置为 `games-clean.json`。这些文件可能包含应用名、程序路径和内存占用记录，分享日志前请先检查。
-- **网络延迟**默认通过 Ping 检测本机网关，也可以在设置中指定主机名或 IP。
-
-## 运行测试
-
-在已登录的 Windows 桌面运行以下命令。测试期间可能短暂显示测试窗口。
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Test
-```
-
-测试覆盖温度变化、任务栏布局、五种显示模式、列表滚动、窗口收起、游戏推荐和进程关闭确认。进程关闭测试只操作专门启动的示例程序。测试生成的预览图可能包含本机应用名称，脚本会在测试结束时清理临时目录。
+[Report a bug](https://github.com/JungleYwl/MemoryTrayPlus/issues/new) · [Suggest a feature](https://github.com/JungleYwl/MemoryTrayPlus/discussions/categories/ideas)

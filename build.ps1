@@ -27,6 +27,9 @@ function Invoke-Compilation([string]$Output, [string[]]$Files, [string]$EntryPoi
     } else {
         $options += '/target:winexe'
     }
+    if ($Output -eq $app) {
+        $options += '/win32icon:assets\MemoryTrayPlus.ico'
+    }
     & $compiler @options @references @Files
     if ($LASTEXITCODE -ne 0) { throw "Compilation failed for $Output" }
 }
