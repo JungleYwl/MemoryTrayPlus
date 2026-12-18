@@ -85,3 +85,5 @@ Run these commands from the repository root in PowerShell on a 64-bit Windows de
 For the full test suite, exit the build you just launched and run `.\build.ps1 -Test` in an interactive desktop session. Tests cover temperature changes, taskbar layout, scrolling, panel dismissal, game recommendations and process identity checks. Close tests only target sample programs started by the suite. Temporary previews may show local app names and are removed after the test run.
 
 [Report a bug](https://github.com/JungleYwl/MemoryTrayPlus/issues/new) · [Suggest a feature](https://github.com/JungleYwl/MemoryTrayPlus/discussions/categories/ideas)
+
+[MIT License](LICENSE)

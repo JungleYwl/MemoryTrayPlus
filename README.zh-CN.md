@@ -66,3 +66,5 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Test
 ```
 
 测试覆盖温度变化、任务栏布局、五种显示模式、列表滚动、窗口收起、游戏推荐和进程关闭确认。进程关闭测试只操作专门启动的示例程序。测试生成的预览图可能包含本机应用名称，脚本会在测试结束时清理临时目录。
+
+[MIT 许可证](LICENSE)
