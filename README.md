@@ -71,6 +71,8 @@ The first estimate uses a per-game budget. Later estimates account for the curre
 
 ## Build and test
 
+[Code signing policy](CODE_SIGNING_POLICY.md) · [Privacy policy](PRIVACY.md) · [SignPath setup](docs/signpath.md)
+
 For maintainers, see the [Windows signing guide](docs/signing.md).
 
 Run these commands from the repository root in PowerShell on a 64-bit Windows desktop. The build uses the .NET Framework C# compiler and Windows Forms.

@@ -10,6 +10,8 @@
 
 ## 编译与启动
 
+[代码签名政策](CODE_SIGNING_POLICY.md) · [隐私政策](PRIVACY.md) · [免费签名配置](docs/signpath.md)
+
 建议使用 Windows 10 或 11 的 64 位桌面环境，安装 .NET Framework 4.8。项目使用 Windows Forms 和 .NET Framework 自带的 C# 编译器，无需安装 Visual Studio 或启动后端服务。
 
 下载仓库并解压，在包含 `build.ps1` 的目录打开 PowerShell，执行以下命令。
